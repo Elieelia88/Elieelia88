@@ -138,7 +138,8 @@ def main() -> None:
     body = {"prompt": prompt, **base, **json.loads(args.extra)}
     refs = [] if args.no_refs else [ROOT / r for r in (args.ref or DEFAULT_REFS)]
     print(f"Model {args.model}, fields { {k: v for k, v in body.items() if k != 'prompt'} }, {len(refs)} reference(s)")
-    print(f"Estimate: {estimate(args.model, body, headers)}")
+    est = estimate(args.model, body, headers)
+    print(f"Estimate: {est[:160]}{'...' if len(est) > 160 else ''}")
     if args.estimate:
         return
     if refs:
@@ -152,6 +153,9 @@ def main() -> None:
         print(f"Variant {i}/{args.count}: submitting to {args.model}")
         job = submit(args.model, body, headers)
         result = wait(job["status_url"], headers)
+        with (out / "requests.log").open("a") as log:   # result links, so a failed download can be retried
+            log.write(json.dumps({"variant": i, "request_id": job.get("request_id"), "status": result.get("status"),
+                                  "images": [im.get("url") for im in result.get("images", [])]}) + "\n")
         if result.get("status") != "completed":
             print(f"  ended as {result.get('status')}, skipping")
             continue
@@ -161,8 +165,12 @@ def main() -> None:
                 continue
             ext = Path(url.split("?")[0]).suffix or ".png"
             dest = out / f"art-{stamp}-{i}-{j}{ext}"
-            dl = requests.get(url, timeout=180)
-            dl.raise_for_status()
+            try:
+                dl = requests.get(url, timeout=180)
+                dl.raise_for_status()
+            except requests.RequestException as e:
+                print(f"  download failed ({e.__class__.__name__}); link kept in out/art/requests.log")
+                continue
             dest.write_bytes(dl.content)
             print(f"  saved {dest.relative_to(ROOT)}")
 
