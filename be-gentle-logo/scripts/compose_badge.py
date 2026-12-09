@@ -9,7 +9,7 @@ What it does
 1. Cuts the flat cream background out of the artwork (flood fill from the edges), so the
    badge sits on transparency. Use --keep-bg to skip this.
 2. Finds the emptiest horizontal band in the middle of the emblem (or uses --center-y) and sets
-   "be gentle" (Montserrat ExtraBold, "be" pink, "gentle" chocolate), a gold line with a pink heart,
+   "be gentle" (Montserrat ExtraBold, all chocolate; --be-color to change "be"), a gold line with a pink heart,
    and "CHOCOLATE ARRANGEMENTS" (Montserrat Light, tracked to the name width) as vector outlines.
 3. X = height of the letter "b". Adds X of clear space around the emblem.
 4. Writes out/final/: be-gentle-badge.svg (+ .png), be-gentle-badge-guide.svg (+ .png),
@@ -102,7 +102,7 @@ def name_metrics(size):
     return adv_be, nx0, adv_be + gx1 - nx0
 
 
-def type_block(cx, cy, name_w):
+def type_block(cx, cy, name_w, be_color=CHOC):
     """vector name + divider + tagline centred on (cx, cy). Returns svg, X, block box."""
     _, _, w100 = name_metrics(100)
     s = 100 * name_w / w100
@@ -126,7 +126,7 @@ def type_block(cx, cy, name_w):
     tr = (tw - (b - a)) / 21 / ts
     _, _, _, (a, b) = text_path(TAG, 'light', ts, tracking=tr)
     d_t, *_ = text_path(TAG, 'light', ts, x0=cx - (b - a) / 2 - a, y0=base + 0.93 * s, tracking=tr)
-    svg = (f"<path d='{d_be}' fill='{PINK}'/><path d='{d_gn}' fill='{CHOC}'/>{div}"
+    svg = (f"<path d='{d_be}' fill='{be_color}'/><path d='{d_gn}' fill='{CHOC}'/>{div}"
            f"<path d='{d_t}' fill='{CHOC}'/>")
     return svg, X, (x, base - X, x + nw, base + 0.93 * s), base
 
@@ -182,6 +182,7 @@ def main():
     ap.add_argument('--text-width', type=float, default=0.58, help='name width as a fraction of the emblem width')
     ap.add_argument('--halo', type=float, default=0.55, help='0-1 strength of the soft cream glow behind the type')
     ap.add_argument('--tol', type=int, default=16, help='background cut tolerance per channel')
+    ap.add_argument('--be-color', default=CHOC, help="color of 'be' (default chocolate, same as 'gentle'; pink was #DE5A75)")
     ap.add_argument('--keep-bg', action='store_true', help='keep the artwork background (no cut-out)')
     ap.add_argument('--out', default=str(ROOT / 'out' / 'final'))
     args = ap.parse_args()
@@ -203,7 +204,7 @@ def main():
     else:
         cf = float(args.center_y)
     cy = ey0 + eh * cf
-    type_svg, X, tb, base = type_block(cxe, cy, ew * args.text_width)
+    type_svg, X, tb, base = type_block(cxe, cy, ew * args.text_width, args.be_color)
 
     buf = io.BytesIO(); art.save(buf, 'PNG')
     href = 'data:image/png;base64,' + base64.b64encode(buf.getvalue()).decode()

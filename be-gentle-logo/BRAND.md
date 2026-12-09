@@ -3,8 +3,8 @@
 ## Colors
 | Name            | Hex      | Use                                  |
 |-----------------|----------|--------------------------------------|
-| Chocolate       | #4A2A20  | "gentle", tagline, drip              |
-| Strawberry pink | #DE5A75  | "be", small hearts                   |
+| Chocolate       | #4A2A20  | the name "be gentle", tagline, drip  |
+| Strawberry pink | #DE5A75  | small hearts                         |
 | Gold            | #D9A441  | frame, stand, divider line           |
 | Blush           | #F3B3BF  | inner ring of the badge              |
 | Cream           | #FFF5EC  | backgrounds, badge inside            |

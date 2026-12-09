@@ -21,7 +21,7 @@ Small-space versions (horizontal + icon) already exist in `brand/current/`.
 ## Rules
 - Never print, log, echo or commit the API key. It lives only in `.env` (git-ignored).
 - No text inside the generated artwork. All type is added by `scripts/compose_badge.py`.
-- Name: lowercase **"be gentle"** in Montserrat ExtraBold 800 — "be" in pink #DE5A75, "gentle" in chocolate #4A2A20.
+- Name: lowercase **"be gentle"** in Montserrat ExtraBold 800, all in chocolate #4A2A20 (Elie, 2026-12-09: "be" no longer pink in the badge; the horizontal/icon files in `brand/current/` still have a pink "be").
 - Tagline: **CHOCOLATE ARRANGEMENTS** in Montserrat Light 300, capitals, tracked to the name's width,
   under a gold line with a small pink heart.
 - **X = height of the letter "b"** in the name. Keep at least X of empty space on every side of every logo.
