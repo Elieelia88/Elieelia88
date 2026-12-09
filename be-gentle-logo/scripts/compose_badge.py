@@ -9,9 +9,9 @@ What it does
 1. Cuts the flat cream background out of the artwork (flood fill from the edges), so the
    badge sits on transparency. Use --keep-bg to skip this.
 2. Finds the emptiest horizontal band in the middle of the emblem (or uses --center-y) and sets
-   "be gentle" (Montserrat ExtraBold, all chocolate; --be-color to change "be"), a gold line with a pink heart,
+   "Be Gentle" (Montserrat ExtraBold, all chocolate; --name, --be-color), a gold line with a pink heart,
    and "CHOCOLATE ARRANGEMENTS" (Montserrat Light, tracked to the name width) as vector outlines.
-3. X = height of the letter "b". Adds X of clear space around the emblem.
+3. X = height of the first letter of the name ("B"). Adds X of clear space around the emblem.
 4. Writes out/final/: be-gentle-badge.svg (+ .png), be-gentle-badge-guide.svg (+ .png),
    and be-gentle-badge-on-cream.png (quick preview).
 
@@ -38,6 +38,7 @@ ROOT = Path(__file__).resolve().parent.parent
 CHOC, PINK, GOLD, CREAM = '#4A2A20', '#DE5A75', '#D9A441', '#FFF5EC'
 LINE = '#C9A99A'
 TAG = 'CHOCOLATE ARRANGEMENTS'
+NAME = ['Be', 'Gentle']   # set by --name; X = height of the first letter
 
 
 # ---------------------------------------------------------------- artwork
@@ -95,10 +96,10 @@ def glyph_height(ch, k, size):
 
 
 def name_metrics(size):
-    _, adv_b, _, (nx0, _) = text_path('be', 'xbold', size)
-    _, adv_sp, _, _ = text_path('be ', 'xbold', size)
+    _, adv_b, _, (nx0, _) = text_path(NAME[0], 'xbold', size)
+    _, adv_sp, _, _ = text_path(NAME[0] + ' ', 'xbold', size)
     adv_be = adv_b + 0.72 * (adv_sp - adv_b)
-    _, _, _, (_, gx1) = text_path('gentle', 'xbold', size)
+    _, _, _, (_, gx1) = text_path(NAME[1], 'xbold', size)
     return adv_be, nx0, adv_be + gx1 - nx0
 
 
@@ -107,11 +108,11 @@ def type_block(cx, cy, name_w, be_color=CHOC):
     _, _, w100 = name_metrics(100)
     s = 100 * name_w / w100
     adv_be, nx0, nw = name_metrics(s)
-    X = glyph_height('b', 'xbold', s)
+    X = glyph_height(NAME[0][0], 'xbold', s)
     base = cy - 0.094 * s                    # keeps the block (top of b .. tagline baseline) centred
     x = cx - nw / 2
-    d_be, *_ = text_path('be', 'xbold', s, x0=x - nx0, y0=base)
-    d_gn, *_ = text_path('gentle', 'xbold', s, x0=x - nx0 + adv_be, y0=base)
+    d_be, *_ = text_path(NAME[0], 'xbold', s, x0=x - nx0, y0=base)
+    d_gn, *_ = text_path(NAME[1], 'xbold', s, x0=x - nx0 + adv_be, y0=base)
     dy = base + 0.49 * s
     hs = 0.25 * s
     heart = heart_path(cx, dy, hs)
@@ -182,11 +183,13 @@ def main():
     ap.add_argument('--text-width', type=float, default=0.58, help='name width as a fraction of the emblem width')
     ap.add_argument('--halo', type=float, default=0.55, help='0-1 strength of the soft cream glow behind the type')
     ap.add_argument('--tol', type=int, default=16, help='background cut tolerance per channel')
+    ap.add_argument('--name', default='Be Gentle', help="the two words of the name (default 'Be Gentle')")
     ap.add_argument('--be-color', default=CHOC, help="color of 'be' (default chocolate, same as 'gentle'; pink was #DE5A75)")
     ap.add_argument('--keep-bg', action='store_true', help='keep the artwork background (no cut-out)')
     ap.add_argument('--out', default=str(ROOT / 'out' / 'final'))
     args = ap.parse_args()
 
+    NAME[:] = args.name.split(' ', 1)
     out = Path(args.out); out.mkdir(parents=True, exist_ok=True)
     art = Image.open(args.art)
     art = art.convert('RGBA') if args.keep_bg else cut_background(art, args.tol)
@@ -250,7 +253,7 @@ def main():
         p = Image.open(out / 'be-gentle-badge.png').convert('RGBA')
         bgc = Image.new('RGBA', p.size, CREAM); bgc.alpha_composite(p)
         bgc.convert('RGB').save(out / 'be-gentle-badge-on-cream.png')
-    print(f"X = {X:.1f}px (height of the b). Files in {out}")
+    print(f"X = {X:.1f}px (height of the {NAME[0][0]}). Files in {out}")
 
 
 if __name__ == '__main__':
