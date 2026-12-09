@@ -47,7 +47,7 @@ def cut_background(im: Image.Image, tol: int) -> Image.Image:
     border = np.concatenate([rgb[0], rgb[-1], rgb[:, 0], rgb[:, -1]])
     bg = np.median(border, axis=0)
     near = (np.abs(rgb - bg).sum(axis=2) <= tol * 3).astype(np.uint8) * 255
-    mask = Image.fromarray(near, 'L')
+    mask = Image.fromarray(near, 'L').copy()   # copy: Pillow 13 makes fromarray images read-only views
     step = max(1, min(w, h) // 120)
     seeds = [(x, 0) for x in range(0, w, step)] + [(x, h - 1) for x in range(0, w, step)] + \
             [(0, y) for y in range(0, h, step)] + [(w - 1, y) for y in range(0, h, step)]
