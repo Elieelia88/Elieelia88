@@ -128,6 +128,7 @@ def main() -> None:
     ap.add_argument("--extra", default="{}", help="JSON merged over DEFAULT_EXTRA (only used with the default model)")
     ap.add_argument("--ref", action="append", help="reference image (repeatable); default: the two originals")
     ap.add_argument("--no-refs", action="store_true", help="send no reference images")
+    ap.add_argument("--no-ref-note", action="store_true", help="don't append the badge style-reference note to the prompt")
     ap.add_argument("--estimate", action="store_true", help="print the price of one image and exit")
     args = ap.parse_args()
 
@@ -144,7 +145,7 @@ def main() -> None:
         return
     if refs:
         body["image_urls"] = [upload(r, headers) for r in refs]
-        body["prompt"] = prompt + REF_NOTE
+        body["prompt"] = prompt if args.no_ref_note else prompt + REF_NOTE
     out = ROOT / "out" / "art"
     out.mkdir(parents=True, exist_ok=True)
     stamp = time.strftime("%Y%m%d-%H%M%S")
